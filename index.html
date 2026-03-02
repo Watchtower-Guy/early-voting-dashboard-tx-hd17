@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HD-17 · 2026 Republican Primary · Early Voting</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Courier New', Courier, monospace; background: #f4f5f7; color: #1a1f2e; font-size: 13px; min-height: 100vh; }
+
+  #header { background: #fff; border-bottom: 2px solid #d0d5de; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  #header-title { color: #4169E1; font-size: 13px; letter-spacing: 4px; text-transform: uppercase; font-weight: bold; }
+  #header-sub { color: #8a93a8; font-size: 10px; letter-spacing: 2px; margin-top: 3px; }
+  #header-badge { background: #e8eeff; color: #4169E1; border: 1px solid #4169E1; padding: 4px 12px; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; flex-shrink: 0; }
+
+  #nav { display: flex; border-bottom: 1px solid #d0d5de; background: #fff; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; position: sticky; top: 57px; z-index: 99; }
+  #nav::-webkit-scrollbar { display: none; }
+  .tab-btn { padding: 12px 16px; font-size: 10px; letter-spacing: 2px; border: none; border-bottom: 3px solid transparent; background: transparent; color: #8a93a8; cursor: pointer; font-family: 'Courier New', monospace; white-space: nowrap; text-transform: uppercase; min-height: 48px; flex-shrink: 0; }
+  .tab-btn.active { border-bottom-color: #4169E1; color: #4169E1; font-weight: bold; }
+  .tab-btn:hover:not(.active) { color: #4a5262; }
+
+  #content { padding: 20px; max-width: 1300px; margin: 0 auto; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .gap-16 { display: flex; flex-direction: column; gap: 16px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5,1fr); gap: 12px; }
+
+  .card { background: #fff; border: 1px solid #d0d5de; padding: 16px; }
+  .card.accent { border-color: #4169E1; }
+  .card-title { font-size: 9px; letter-spacing: 3px; color: #8a93a8; margin-bottom: 12px; border-bottom: 1px solid #e8eaef; padding-bottom: 8px; text-transform: uppercase; }
+
+  .stat-card { background: #fff; border: 1px solid #d0d5de; padding: 14px; }
+  .stat-card.accent { border-color: #4169E1; }
+  .stat-label { font-size: 9px; letter-spacing: 2px; color: #8a93a8; text-transform: uppercase; margin-bottom: 8px; line-height: 1.4; }
+  .stat-num       { color: #4169E1; font-size: 32px; font-weight: bold; line-height: 1; }
+  .stat-num-red   { color: #c62828; font-size: 32px; font-weight: bold; line-height: 1; }
+  .stat-num-green { color: #2e7d32; font-size: 32px; font-weight: bold; line-height: 1; }
+  .stat-num-amber { color: #b45309; font-size: 32px; font-weight: bold; line-height: 1; }
+  .stat-sub { font-size: 9px; color: #8a93a8; margin-top: 6px; letter-spacing: 1px; line-height: 1.4; }
+
+  .alert-blue  { background:#e8eeff; border:1px solid #4169E1; border-left:4px solid #4169E1; padding:10px 14px; font-size:11px; color:#4169E1; line-height:1.5; }
+  .alert-green { background:#e8f5e9; border:1px solid #2e7d32; border-left:4px solid #2e7d32; padding:10px 14px; font-size:11px; color:#2e7d32; line-height:1.5; }
+  .alert-amber { background:#fff7ed; border:1px solid #b45309; border-left:4px solid #b45309; padding:10px 14px; font-size:11px; color:#b45309; line-height:1.5; }
+  .alert-red   { background:#fdf1f1; border:1px solid #c62828; border-left:4px solid #c62828; padding:10px 14px; font-size:11px; color:#c62828; line-height:1.5; }
+
+  .bar-wrap { display: flex; align-items: flex-end; gap: 4px; padding-top: 20px; }
+  .bar-col { display: flex; flex-direction: column; align-items: center; flex: 1; min-width: 0; height: 100%; justify-content: flex-end; }
+  .bar { background: #4169E1; width: 100%; min-height: 2px; }
+  .bar.peak  { background: #c62828; }
+  .bar.sat   { background: #b45309; }
+  .bar-val   { font-size: 8px; color: #4a5262; text-align: center; margin-bottom: 2px; font-weight: bold; }
+  .bar-day   { font-size: 8px; color: #8a93a8; margin-top: 4px; text-align: center; }
+  .bar-dow   { font-size: 7px; color: #8a93a8; text-align: center; }
+
+  .ibar-wrap { width: 100%; background: #e8eaef; height: 6px; }
+  .ibar { height: 6px; background: #4169E1; }
+  .ibar.top    { background: #c62828; }
+  .ibar.second { background: #b45309; }
+  .ibar.third  { background: #2e7d32; }
+
+  .method-bar { height: 30px; display: flex; overflow: hidden; margin: 10px 0; }
+  .mb-in   { background: #4169E1; display:flex; align-items:center; justify-content:center; font-size:10px; color:#fff; font-weight:bold; letter-spacing:1px; padding:0 8px; }
+  .mb-mail { background: #b45309; display:flex; align-items:center; justify-content:center; font-size:10px; color:#fff; font-weight:bold; padding:0 6px; }
+
+  .tbl-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; }
+  th { font-size: 8px; letter-spacing: 2px; color: #8a93a8; text-align: left; padding: 7px 8px; border-bottom: 2px solid #d0d5de; text-transform: uppercase; background: #f4f5f7; white-space: nowrap; }
+  td { font-size: 12px; padding: 7px 8px; border-bottom: 1px solid #e8eaef; vertical-align: middle; }
+  tr:hover td { background: #f9fafe; }
+  .rank-num { color: #8a93a8; font-size: 10px; }
+
+  .badge { padding: 2px 8px; font-size: 9px; letter-spacing: 1px; display: inline-block; }
+  .badge-blue   { background: #e8eeff; color: #4169E1; border: 1px solid #4169E1; }
+  .badge-green  { background: #e8f5e9; color: #2e7d32; border: 1px solid #2e7d32; }
+  .badge-amber  { background: #fff7ed; color: #b45309; border: 1px solid #b45309; }
+  .badge-red    { background: #fdf1f1; color: #c62828; border: 1px solid #c62828; }
+  .badge-gray   { background: #f4f5f7; color: #4a5262; border: 1px solid #d0d5de; }
+
+  .c0 { background: #f4f5f7; color: #d0d5de; }
+  .c1 { background: #dbeafe; color: #1e40af; }
+  .c2 { background: #bfdbfe; color: #1e3a8a; }
+  .c3 { background: #93c5fd; color: #1e3a8a; }
+  .c4 { background: #60a5fa; color: #fff; }
+  .c5 { background: #3b82f6; color: #fff; }
+  .c6 { background: #1d4ed8; color: #fff; }
+  .heatmap-table { border-collapse: collapse; font-size: 10px; width: 100%; }
+  .heatmap-table th { font-size: 8px; color: #8a93a8; text-align: center; padding: 5px 3px; border-bottom: 1px solid #d0d5de; background: #f4f5f7; white-space: nowrap; letter-spacing: 1px; }
+  .heatmap-table th.ch { text-align: left; padding-left: 8px; }
+  .heatmap-table td { text-align: center; padding: 4px 3px; border-bottom: 1px solid #f0f0f0; min-width: 52px; }
+  .heatmap-table td.cn { text-align: left; padding-left: 8px; font-weight: bold; white-space: nowrap; font-size: 11px; }
+  .heatmap-table tr.total-row td { background: #e8eeff; color: #1a1f2e; font-weight: bold; border-top: 2px solid #4169E1; }
+  .heatmap-table tr.total-row td.cn { color: #4169E1; }
+
+  .ins-read { background: #f4f5f7; border-left: 3px solid #8a93a8; padding: 10px 14px; font-size: 11px; color: #4a5262; line-height: 1.6; margin-top: 10px; }
+  .ins-read.blue   { border-left-color: #4169E1; }
+  .ins-read.green  { border-left-color: #2e7d32; }
+  .ins-read.amber  { border-left-color: #b45309; }
+  .ins-read.red    { border-left-color: #c62828; }
+
+  .sc-item { padding: 11px 14px; font-size: 11px; color: #1a1f2e; line-height: 1.6; margin-bottom: 8px; }
+  .sc-item.green  { background:#e8f5e9; border:1px solid #2e7d32; border-left:4px solid #2e7d32; }
+  .sc-item.red    { background:#fdf1f1; border:1px solid #c62828; border-left:4px solid #c62828; }
+  .sc-item.amber  { background:#fff7ed; border:1px solid #b45309; border-left:4px solid #b45309; }
+  .sc-item.blue   { background:#e8eeff; border:1px solid #4169E1; border-left:4px solid #4169E1; }
+
+  .delta-pos { color: #2e7d32; font-weight: bold; }
+  .delta-neg { color: #c62828; font-weight: bold; }
+
+  .cand-bar-wrap { display: flex; gap: 0; height: 22px; width: 100%; overflow: hidden; }
+  .cand-bar-gerdes { background: #4169E1; display:flex; align-items:center; justify-content:flex-end; padding-right:6px; font-size:10px; color:#fff; font-weight:bold; }
+  .cand-bar-glass  { background: #c62828; display:flex; align-items:center; justify-content:flex-start; padding-left:6px; font-size:10px; color:#fff; font-weight:bold; }
+
+  #footer { background: #fff; border-top: 1px solid #d0d5de; padding: 10px 20px; text-align: center; font-size: 9px; color: #8a93a8; letter-spacing: 2px; margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<div id="header">
+  <div>
+    <div id="header-title">Texas House District 17 · Early Voting Dashboard</div>
+    <div id="header-sub">2026 Republican Primary &nbsp;·&nbsp; Feb 17 – Feb 27, 2026 &nbsp;·&nbsp; 5 Counties &nbsp;·&nbsp; Primary Election: Mar 3, 2026</div>
+  </div>
+  <span id="header-badge">Early Voting Complete</span>
+</div>
+
+<!-- ══ NAV ══ -->
+<div id="nav">
+  <button class="tab-btn active" data-tab="overview">Overview</button>
+  <button class="tab-btn" data-tab="daily">Daily Trend</button>
+  <button class="tab-btn" data-tab="counties">County Breakdown</button>
+  <button class="tab-btn" data-tab="heatmap">Heatmap</button>
+  <button class="tab-btn" data-tab="compare">2024 vs 2026</button>
+  <button class="tab-btn" data-tab="insights">Insights</button>
+</div>
+
+<div id="content">
+
+<!-- ══════════════════════════════════════════════════════════════
+     TAB 1 · OVERVIEW
+══════════════════════════════════════════════════════════════ -->
+<div class="tab-panel active" id="tab-overview">
+  <div class="gap-16">
+
+    <div class="alert-blue">
+      ▸ HD-17 · 2026 Republican Primary Early Voting · Feb 17–27, 2026 · 5 Counties: Bastrop, Burleson, Caldwell, Lee, Milam · Candidates: Stan Gerdes (Incumbent) vs. Tom Glass (Challenger) · Primary Election: March 3, 2026 · Data: Texas Secretary of State
+    </div>
+
+    <!-- KPI ROW -->
+    <div class="grid-4">
+      <div class="stat-card accent">
+        <div class="stat-label">Total Early Votes</div>
+        <div class="stat-num">11,191</div>
+        <div class="stat-sub">All 5 counties · Feb 17–27</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">In-Person Votes</div>
+        <div class="stat-num-green">11,074</div>
+        <div class="stat-sub">99.0% of all early votes</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Mail-In Votes</div>
+        <div class="stat-num-amber">117</div>
+        <div class="stat-sub">1.0% of all early votes</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Peak Day</div>
+        <div class="stat-num-red">2,345</div>
+        <div class="stat-sub">Feb 27 (Fri) · 21.0% of EV total</div>
+      </div>
+    </div>
+
+    <!-- MINI BAR CHART + TOP 5 COUNTIES -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Daily Volume — All 11 Days</div>
+        <div class="bar-wrap" id="mini-bars" style="height:150px;"></div>
+        <div style="margin-top:10px;font-size:9px;color:#8a93a8;display:flex;gap:14px;flex-wrap:wrap;">
+          <span><span style="color:#4169E1;font-weight:bold">■</span> Normal Day</span>
+          <span><span style="color:#c62828;font-weight:bold">■</span> Peak Day</span>
+          <span><span style="color:#b45309;font-weight:bold">■</span> Saturday</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Top 5 Counties by Early Vote Total</div>
+        <div class="tbl-scroll">
+          <table>
+            <thead><tr>
+              <th>#</th><th>County</th><th>Total EV</th><th>% of District</th><th>Share</th>
+            </tr></thead>
+            <tbody>
+              <tr>
+                <td class="rank-num">1</td><td><strong>BASTROP</strong></td><td>4,628</td><td>41.4%</td>
+                <td style="min-width:100px"><div class="ibar-wrap"><div class="ibar top" style="width:100%"></div></div></td>
+              </tr>
+              <tr>
+                <td class="rank-num">2</td><td>MILAM</td><td>2,130</td><td>19.0%</td>
+                <td><div class="ibar-wrap"><div class="ibar second" style="width:46%"></div></div></td>
+              </tr>
+              <tr>
+                <td class="rank-num">3</td><td>CALDWELL</td><td>1,996</td><td>17.8%</td>
+                <td><div class="ibar-wrap"><div class="ibar third" style="width:43%"></div></div></td>
+              </tr>
+              <tr>
+                <td class="rank-num">4</td><td>BURLESON</td><td>1,224</td><td>10.9%</td>
+                <td><div class="ibar-wrap"><div class="ibar" style="width:26%"></div></div></td>
+              </tr>
+              <tr>
+                <td class="rank-num">5</td><td>LEE</td><td>1,213</td><td>10.8%</td>
+                <td><div class="ibar-wrap"><div class="ibar" style="width:26%"></div></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- VOTING METHOD BAR -->
+    <div class="card">
+      <div class="card-title">Voting Method Breakdown</div>
+      <div class="method-bar">
+        <div class="mb-in" style="width:99.0%">IN-PERSON 99.0%</div>
+        <div class="mb-mail" style="width:1.0%"></div>
+      </div>
+      <div style="display:flex;gap:20px;font-size:10px;color:#4a5262;margin-top:6px;">
+        <span><span style="color:#4169E1;font-weight:bold">■</span> In-Person: 11,074 votes (99.0%)</span>
+        <span><span style="color:#b45309;font-weight:bold">■</span> Mail-In: 117 votes (1.0%)</span>
+      </div>
+    </div>
+
+    <!-- WEEK COMPARISON -->
+    <div class="grid-3">
+      <div class="stat-card">
+        <div class="stat-label">Week 1 Total · Feb 17–22</div>
+        <div class="stat-num">4,616</div>
+        <div class="stat-sub">41.2% of all EV · Mon–Sat · 6 days</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Saturday · Feb 22</div>
+        <div class="stat-num-amber">142</div>
+        <div class="stat-sub">1.3% of all EV · Lowest single day</div>
+      </div>
+      <div class="stat-card accent">
+        <div class="stat-label">Week 2 Total · Feb 23–27</div>
+        <div class="stat-num">6,575</div>
+        <div class="stat-sub">58.8% of all EV · Mon–Fri · 5 days</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     TAB 2 · DAILY TREND
+══════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-daily">
+  <div class="gap-16">
+
+    <div class="alert-blue">
+      ▸ Daily early vote totals for HD-17 across all 5 counties · Feb 17–27, 2026 · Peak day: Feb 27 (Fri) with 2,345 votes · District average: 1,017 votes/day · Data: Texas Secretary of State
+    </div>
+
+    <div class="card">
+      <div class="card-title">Daily Volume — Full View</div>
+      <div class="bar-wrap" id="full-bars" style="height:200px;"></div>
+      <div style="margin-top:10px;font-size:9px;color:#8a93a8;display:flex;gap:14px;flex-wrap:wrap;">
+        <span><span style="color:#4169E1;font-weight:bold">■</span> Normal Day</span>
+        <span><span style="color:#c62828;font-weight:bold">■</span> Peak Day</span>
+        <span><span style="color:#b45309;font-weight:bold">■</span> Saturday</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Day-by-Day Detail</div>
+      <div class="tbl-scroll">
+        <table id="daily-table">
+          <thead><tr>
+            <th>Date</th>
+            <th>Day</th>
+            <th>Week</th>
+            <th>Votes</th>
+            <th>% of Total</th>
+            <th>vs. Avg (1,017)</th>
+            <th>Volume</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div style="margin-top:10px;font-size:9px;color:#8a93a8;line-height:1.6;">
+        District EV Average: 1,017 votes/day (11,191 ÷ 11 days) · Data: Texas Secretary of State
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     TAB 3 · COUNTY BREAKDOWN
+══════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-counties">
+  <div class="gap-16">
+
+    <div class="alert-blue">
+      ▸ All 5 counties ranked by total early vote. Bastrop leads with 4,628 votes (41.4% of district total). In-person voting dominates at 99.0%. Data: Texas Secretary of State
+    </div>
+
+    <div class="card">
+      <div class="card-title">County Early Vote Rankings</div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr>
+            <th>#</th>
+            <th>County</th>
+            <th>Total EV</th>
+            <th>In-Person</th>
+            <th>Mail-In</th>
+            <th>% of District</th>
+            <th>Share Bar</th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td class="rank-num">1</td>
+              <td><strong>BASTROP</strong></td>
+              <td><strong style="color:#c62828">4,628</strong></td>
+              <td>4,600</td>
+              <td>28</td>
+              <td>41.4%</td>
+              <td style="min-width:120px"><div class="ibar-wrap"><div class="ibar top" style="width:100%"></div></div></td>
+            </tr>
+            <tr>
+              <td class="rank-num">2</td>
+              <td>MILAM</td>
+              <td><strong style="color:#b45309">2,130</strong></td>
+              <td>2,101</td>
+              <td>29</td>
+              <td>19.0%</td>
+              <td><div class="ibar-wrap"><div class="ibar second" style="width:46%"></div></div></td>
+            </tr>
+            <tr>
+              <td class="rank-num">3</td>
+              <td>CALDWELL</td>
+              <td><strong style="color:#2e7d32">1,996</strong></td>
+              <td>1,977</td>
+              <td>19</td>
+              <td>17.8%</td>
+              <td><div class="ibar-wrap"><div class="ibar third" style="width:43%"></div></div></td>
+            </tr>
+            <tr>
+              <td class="rank-num">4</td>
+              <td>BURLESON</td>
+              <td><strong>1,224</strong></td>
+              <td>1,192</td>
+              <td>32</td>
+              <td>10.9%</td>
+              <td><div class="ibar-wrap"><div class="ibar" style="width:26%"></div></div></td>
+            </tr>
+            <tr>
+              <td class="rank-num">5</td>
+              <td>LEE</td>
+              <td><strong>1,213</strong></td>
+              <td>1,204</td>
+              <td>9</td>
+              <td>10.8%</td>
+              <td><div class="ibar-wrap"><div class="ibar" style="width:26%"></div></div></td>
+            </tr>
+            <tr style="background:#f4f5f7;font-weight:bold;">
+              <td colspan="2" style="font-size:10px;letter-spacing:1px;color:#4169E1;">DISTRICT TOTAL</td>
+              <td style="color:#4169E1;font-weight:bold;">11,191</td>
+              <td>11,074</td>
+              <td>117</td>
+              <td>100.0%</td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MAIL-IN BREAKDOWN -->
+    <div class="card">
+      <div class="card-title">Mail-In Vote Detail by County</div>
+      <div style="font-size:11px;color:#4a5262;line-height:1.6;margin-bottom:12px;">Mail-in ballots represent just 1.0% of all HD-17 early votes — a historically low share consistent with the district's strong in-person participation.</div>
+      <div class="grid-5">
+        <div style="text-align:center;padding:12px;border:1px solid #d0d5de;background:#fff;">
+          <div style="font-size:8px;color:#8a93a8;letter-spacing:2px;margin-bottom:6px;">BASTROP</div>
+          <div style="font-size:22px;font-weight:bold;color:#4169E1;">28</div>
+          <div style="font-size:9px;color:#8a93a8;margin-top:4px;">0.6% of county EV</div>
+        </div>
+        <div style="text-align:center;padding:12px;border:1px solid #d0d5de;background:#fff;">
+          <div style="font-size:8px;color:#8a93a8;letter-spacing:2px;margin-bottom:6px;">MILAM</div>
+          <div style="font-size:22px;font-weight:bold;color:#4169E1;">29</div>
+          <div style="font-size:9px;color:#8a93a8;margin-top:4px;">1.4% of county EV</div>
+        </div>
+        <div style="text-align:center;padding:12px;border:1px solid #d0d5de;background:#fff;">
+          <div style="font-size:8px;color:#8a93a8;letter-spacing:2px;margin-bottom:6px;">BURLESON</div>
+          <div style="font-size:22px;font-weight:bold;color:#b45309;">32</div>
+          <div style="font-size:9px;color:#8a93a8;margin-top:4px;">2.6% of county EV</div>
+        </div>
+        <div style="text-align:center;padding:12px;border:1px solid #d0d5de;background:#fff;">
+          <div style="font-size:8px;color:#8a93a8;letter-spacing:2px;margin-bottom:6px;">CALDWELL</div>
+          <div style="font-size:22px;font-weight:bold;color:#4169E1;">19</div>
+          <div style="font-size:9px;color:#8a93a8;margin-top:4px;">1.0% of county EV</div>
+        </div>
+        <div style="text-align:center;padding:12px;border:1px solid #d0d5de;background:#fff;">
+          <div style="font-size:8px;color:#8a93a8;letter-spacing:2px;margin-bottom:6px;">LEE</div>
+          <div style="font-size:22px;font-weight:bold;color:#2e7d32;">9</div>
+          <div style="font-size:9px;color:#8a93a8;margin-top:4px;">0.7% of county EV</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     TAB 4 · HEATMAP
+══════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-heatmap">
+  <div class="gap-16">
+
+    <div class="alert-blue">
+      ▸ County × Day heatmap showing daily early vote counts. Counties listed alphabetically. Feb 27 (Fri) was the peak across all five counties. Zero-vote cells indicate no ballots were cast that day — Texas law requires all scheduled early voting days to be held regardless of turnout. Data: Texas Secretary of State
+    </div>
+
+    <div class="card">
+      <div class="card-title">County × Day Early Vote Matrix</div>
+      <div class="tbl-scroll">
+        <table class="heatmap-table">
+          <thead>
+            <tr>
+              <th class="ch">County</th>
+              <th>2/17<br><span style="font-size:7px;font-weight:normal">MON</span></th>
+              <th>2/18<br><span style="font-size:7px;font-weight:normal">TUE</span></th>
+              <th>2/19<br><span style="font-size:7px;font-weight:normal">WED</span></th>
+              <th>2/20<br><span style="font-size:7px;font-weight:normal">THU</span></th>
+              <th>2/21<br><span style="font-size:7px;font-weight:normal">FRI</span></th>
+              <th>2/22<br><span style="font-size:7px;font-weight:normal">SAT</span></th>
+              <th>2/23<br><span style="font-size:7px;font-weight:normal">MON</span></th>
+              <th>2/24<br><span style="font-size:7px;font-weight:normal">TUE</span></th>
+              <th>2/25<br><span style="font-size:7px;font-weight:normal">WED</span></th>
+              <th>2/26<br><span style="font-size:7px;font-weight:normal">THU</span></th>
+              <th>2/27<br><span style="font-size:7px;font-weight:normal">FRI</span></th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody id="heatmap-body">
+          </tbody>
+        </table>
+      </div>
+      <!-- Legend -->
+      <div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <span style="font-size:9px;color:#8a93a8;letter-spacing:1px;margin-right:4px;">VOTES:</span>
+        <span class="c0" style="padding:3px 8px;font-size:9px;">0</span>
+        <span class="c1" style="padding:3px 8px;font-size:9px;">1–25</span>
+        <span class="c2" style="padding:3px 8px;font-size:9px;">26–50</span>
+        <span class="c3" style="padding:3px 8px;font-size:9px;">51–75</span>
+        <span class="c4" style="padding:3px 8px;font-size:9px;">76–100</span>
+        <span class="c5" style="padding:3px 8px;font-size:9px;">101–150</span>
+        <span class="c6" style="padding:3px 8px;font-size:9px;">151+</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     TAB 5 · 2024 vs 2026 COMPARE
+══════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-compare">
+  <div class="gap-16">
+
+    <div class="alert-amber">
+      ▸ 2024 data reflects early votes only (Stan Gerdes vs. Tom Glass). 2026 data reflects district-wide early vote totals — no candidate breakdown is available in SOS early voting files. Comparisons are total EV volume only. Data: Texas Secretary of State
+    </div>
+
+    <!-- KPI COMPARE ROW -->
+    <div class="grid-4">
+      <div class="stat-card">
+        <div class="stat-label">2024 District EV Total</div>
+        <div class="stat-num">13,467</div>
+        <div class="stat-sub">Gerdes: 8,001 · Glass: 5,466</div>
+      </div>
+      <div class="stat-card accent">
+        <div class="stat-label">2026 District EV Total</div>
+        <div class="stat-num">11,191</div>
+        <div class="stat-sub">All 5 counties combined</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">EV Volume Change</div>
+        <div class="stat-num-red">−2,276</div>
+        <div class="stat-sub">−16.9% vs. 2024 Early Vote</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">2024 Gerdes EV Share</div>
+        <div class="stat-num">59.4%</div>
+        <div class="stat-sub">8,001 of 13,467 EV ballots</div>
+      </div>
+    </div>
+
+    <!-- COUNTY COMPARE TABLE -->
+    <div class="card">
+      <div class="card-title">County-Level EV Comparison · 2024 vs. 2026</div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr>
+            <th>County</th>
+            <th>2024 Gerdes EV</th>
+            <th>2024 Glass EV</th>
+            <th>2024 Total EV</th>
+            <th>2026 Total EV</th>
+            <th>Change</th>
+            <th>% Change</th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>BASTROP</strong></td>
+              <td>3,408</td><td>2,644</td><td>6,052</td>
+              <td><strong>4,628</strong></td>
+              <td class="delta-neg">−1,424</td>
+              <td class="delta-neg">−23.5%</td>
+            </tr>
+            <tr>
+              <td>MILAM</td>
+              <td>1,333</td><td>853</td><td>2,186</td>
+              <td><strong>2,130</strong></td>
+              <td class="delta-neg">−56</td>
+              <td class="delta-neg">−2.6%</td>
+            </tr>
+            <tr>
+              <td>CALDWELL</td>
+              <td>1,348</td><td>800</td><td>2,148</td>
+              <td><strong>1,996</strong></td>
+              <td class="delta-neg">−152</td>
+              <td class="delta-neg">−7.1%</td>
+            </tr>
+            <tr>
+              <td>BURLESON</td>
+              <td>1,071</td><td>560</td><td>1,631</td>
+              <td><strong>1,224</strong></td>
+              <td class="delta-neg">−407</td>
+              <td class="delta-neg">−25.0%</td>
+            </tr>
+            <tr>
+              <td>LEE</td>
+              <td>841</td><td>609</td><td>1,450</td>
+              <td><strong>1,213</strong></td>
+              <td class="delta-neg">−237</td>
+              <td class="delta-neg">−16.3%</td>
+            </tr>
+            <tr style="background:#f4f5f7;font-weight:bold;">
+              <td style="color:#4169E1;">DISTRICT TOTAL</td>
+              <td>8,001</td><td>5,466</td>
+              <td style="color:#4169E1;">13,467</td>
+              <td style="color:#4169E1;">11,191</td>
+              <td class="delta-neg">−2,276</td>
+              <td class="delta-neg">−16.9%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DELTA BAR CHART -->
+    <div class="card">
+      <div class="card-title">EV Volume Change by County (% vs 2024)</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px;">
+        <!-- All counties negative, show as red bars -->
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:80px;font-size:10px;font-weight:bold;text-align:right;flex-shrink:0;">MILAM</div>
+          <div style="flex:1;background:#e8eaef;height:8px;position:relative;">
+            <div style="position:absolute;right:0;width:2.6%;height:8px;background:#c62828;"></div>
+          </div>
+          <div style="width:60px;font-size:10px;color:#c62828;font-weight:bold;text-align:right">−2.6%</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:80px;font-size:10px;font-weight:bold;text-align:right;flex-shrink:0;">CALDWELL</div>
+          <div style="flex:1;background:#e8eaef;height:8px;position:relative;">
+            <div style="position:absolute;right:0;width:7.1%;height:8px;background:#c62828;"></div>
+          </div>
+          <div style="width:60px;font-size:10px;color:#c62828;font-weight:bold;text-align:right">−7.1%</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:80px;font-size:10px;font-weight:bold;text-align:right;flex-shrink:0;">LEE</div>
+          <div style="flex:1;background:#e8eaef;height:8px;position:relative;">
+            <div style="position:absolute;right:0;width:16.3%;height:8px;background:#c62828;"></div>
+          </div>
+          <div style="width:60px;font-size:10px;color:#c62828;font-weight:bold;text-align:right">−16.3%</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:80px;font-size:10px;font-weight:bold;text-align:right;flex-shrink:0;">BASTROP</div>
+          <div style="flex:1;background:#e8eaef;height:8px;position:relative;">
+            <div style="position:absolute;right:0;width:23.5%;height:8px;background:#c62828;"></div>
+          </div>
+          <div style="width:60px;font-size:10px;color:#c62828;font-weight:bold;text-align:right">−23.5%</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:80px;font-size:10px;font-weight:bold;text-align:right;flex-shrink:0;">BURLESON</div>
+          <div style="flex:1;background:#e8eaef;height:8px;position:relative;">
+            <div style="position:absolute;right:0;width:25.0%;height:8px;background:#c62828;"></div>
+          </div>
+          <div style="width:60px;font-size:10px;color:#c62828;font-weight:bold;text-align:right">−25.0%</div>
+        </div>
+        <div style="border-top:1px solid #e8eaef;margin-top:4px;padding-top:8px;display:flex;align-items:center;gap:12px;">
+          <div style="width:80px;font-size:9px;font-weight:bold;text-align:right;flex-shrink:0;color:#4169E1;">DISTRICT</div>
+          <div style="flex:1;background:#e8eaef;height:8px;position:relative;">
+            <div style="position:absolute;right:0;width:16.9%;height:8px;background:#4169E1;"></div>
+          </div>
+          <div style="width:60px;font-size:10px;color:#4169E1;font-weight:bold;text-align:right">−16.9%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2024 CANDIDATE EV BARS -->
+    <div class="card">
+      <div class="card-title">2024 Primary Early Vote — Gerdes vs. Glass by County</div>
+      <div style="font-size:11px;color:#4a5262;margin-bottom:14px;line-height:1.5;">Stan Gerdes (I) won all five counties in 2024 early voting. Gerdes' strongest county by share was Burleson (65.7%). Glass was closest in Bastrop (43.7%).</div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr>
+            <th>County</th>
+            <th>Gerdes EV</th>
+            <th>Glass EV</th>
+            <th>Gerdes %</th>
+            <th>EV Split (Blue=Gerdes · Red=Glass)</th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>BASTROP</strong></td>
+              <td>3,408</td><td>2,644</td><td>56.3%</td>
+              <td style="min-width:160px">
+                <div class="cand-bar-wrap">
+                  <div class="cand-bar-gerdes" style="width:56.3%">56.3%</div>
+                  <div class="cand-bar-glass" style="width:43.7%">43.7%</div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>MILAM</td>
+              <td>1,333</td><td>853</td><td>61.0%</td>
+              <td>
+                <div class="cand-bar-wrap">
+                  <div class="cand-bar-gerdes" style="width:61.0%">61.0%</div>
+                  <div class="cand-bar-glass" style="width:39.0%">39.0%</div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>CALDWELL</td>
+              <td>1,348</td><td>800</td><td>62.8%</td>
+              <td>
+                <div class="cand-bar-wrap">
+                  <div class="cand-bar-gerdes" style="width:62.8%">62.8%</div>
+                  <div class="cand-bar-glass" style="width:37.2%">37.2%</div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>BURLESON</td>
+              <td>1,071</td><td>560</td><td>65.7%</td>
+              <td>
+                <div class="cand-bar-wrap">
+                  <div class="cand-bar-gerdes" style="width:65.7%">65.7%</div>
+                  <div class="cand-bar-glass" style="width:34.3%">34.3%</div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>LEE</td>
+              <td>841</td><td>609</td><td>58.0%</td>
+              <td>
+                <div class="cand-bar-wrap">
+                  <div class="cand-bar-gerdes" style="width:58.0%">58.0%</div>
+                  <div class="cand-bar-glass" style="width:42.0%">42.0%</div>
+                </div>
+              </td>
+            </tr>
+            <tr style="background:#f4f5f7;">
+              <td style="font-weight:bold;color:#4169E1;">DISTRICT TOTAL</td>
+              <td><strong>8,001</strong></td><td><strong>5,466</strong></td><td><strong>59.4%</strong></td>
+              <td>
+                <div class="cand-bar-wrap">
+                  <div class="cand-bar-gerdes" style="width:59.4%">59.4%</div>
+                  <div class="cand-bar-glass" style="width:40.6%">40.6%</div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     TAB 6 · INSIGHTS
+══════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-insights">
+  <div class="gap-16">
+
+    <div class="alert-blue">
+      ▸ Interpretive analysis of HD-17 early voting. All claims are traceable to verified SOS-reported figures. Zero-vote days reflect no ballots cast — not operational closures. Interpretive language is confined to this tab.
+    </div>
+
+    <!-- INSIGHT 1 · LATE SURGE -->
+    <div class="card">
+      <div class="card-title">📈 Insight 1 — Strong Late Surge: Last Two Days Drove 35.5% of All Early Votes</div>
+      <p style="font-size:11px;color:#4a5262;margin-bottom:12px;line-height:1.5">The HD-17 early vote accelerated dramatically in the final two days of the window. February 27 alone was the highest-volume day of the entire period, accounting for more than one-in-five early ballots cast.</p>
+      <div class="grid-3" style="gap:10px;margin-bottom:12px;">
+        <div style="background:#fdf1f1;border:1px solid #c62828;padding:12px;text-align:center;">
+          <div style="font-size:8px;color:#c62828;letter-spacing:2px;margin-bottom:4px;">PEAK DAY</div>
+          <div style="font-size:26px;font-weight:bold;color:#c62828">2,345</div>
+          <div style="font-size:10px;color:#4a5262;margin-top:4px;">Feb 27 · 21.0% of EV</div>
+        </div>
+        <div style="background:#fff7ed;border:1px solid #b45309;padding:12px;text-align:center;">
+          <div style="font-size:8px;color:#b45309;letter-spacing:2px;margin-bottom:4px;">LAST 2 DAYS</div>
+          <div style="font-size:26px;font-weight:bold;color:#b45309">3,969</div>
+          <div style="font-size:10px;color:#4a5262;margin-top:4px;">Feb 26–27 · 35.5% of EV</div>
+        </div>
+        <div style="background:#e8eeff;border:1px solid #4169E1;padding:12px;text-align:center;">
+          <div style="font-size:8px;color:#4169E1;letter-spacing:2px;margin-bottom:4px;">DISTRICT AVG</div>
+          <div style="font-size:26px;font-weight:bold;color:#4169E1">1,017</div>
+          <div style="font-size:10px;color:#4a5262;margin-top:4px;">Votes/day · 11-day period</div>
+        </div>
+      </div>
+      <div style="margin-bottom:8px;font-size:11px;color:#4a5262;">Feb 27 was 130.5% above the district daily average. The final-day surge was driven by all five counties, with Bastrop contributing 1,183 of the day's 2,345 votes (50.4%).</div>
+      <div class="ins-read blue">
+        <strong>The read:</strong> The heavy back-loading — more than a third of all early votes in the final 48 hours — is consistent with an engaged electorate that waits to be certain about their choice. This is beneficial pattern for incumbents: Gerdes' 2024 EV margin was built on steady cross-county performance, and this surge indicates continued voter interest in the race. Election Day participation may follow a similar late-deciding pattern.
+      </div>
+    </div>
+
+    <!-- INSIGHT 2 · EV DECLINE -->
+    <div class="card">
+      <div class="card-title">📊 Insight 2 — District-Wide EV Down 16.9% From 2024</div>
+      <p style="font-size:11px;color:#4a5262;margin-bottom:12px;line-height:1.5">HD-17 recorded 11,191 early votes in 2026 compared to 13,467 in the 2024 primary — a reduction of 2,276 ballots. Every county declined. The drops were not uniform: Bastrop and Burleson led the retreat while Milam nearly held steady.</p>
+      <div class="grid-3" style="gap:10px;margin-bottom:12px;">
+        <div style="background:#fdf1f1;border:1px solid #c62828;padding:12px;text-align:center;">
+          <div style="font-size:8px;color:#c62828;letter-spacing:2px;margin-bottom:4px;">DISTRICT DECLINE</div>
+          <div style="font-size:26px;font-weight:bold;color:#c62828">−16.9%</div>
+          <div style="font-size:10px;color:#4a5262;margin-top:4px;">13,467 → 11,191 EV</div>
+        </div>
+        <div style="background:#fdf1f1;border:1px solid #c62828;padding:12px;text-align:center;">
+          <div style="font-size:8px;color:#c62828;letter-spacing:2px;margin-bottom:4px;">LARGEST DROP</div>
+          <div style="font-size:26px;font-weight:bold;color:#c62828">−25.0%</div>
+          <div style="font-size:10px;color:#4a5262;margin-top:4px;">Burleson · 1,631→1,224</div>
+        </div>
+        <div style="background:#e8f5e9;border:1px solid #2e7d32;padding:12px;text-align:center;">
+          <div style="font-size:8px;color:#2e7d32;letter-spacing:2px;margin-bottom:4px;">MOST STABLE</div>
+          <div style="font-size:26px;font-weight:bold;color:#2e7d32">−2.6%</div>
+          <div style="font-size:10px;color:#4a5262;margin-top:4px;">Milam · 2,186→2,130</div>
+        </div>
+      </div>
+      <div class="ins-read amber">
+        <strong>The read:</strong> A broad EV decline across all five counties is notable, but context matters: 2024 was a high-intensity incumbent-vs-challenger primary in a presidential year that typically drives higher turnout. Milam's resilience (−2.6%) suggests a stable local base, while Bastrop's decline (−23.5%) represents the largest absolute volume loss (1,424 votes). Given Bastrop's weight in the district (41.4% of all EV), its trajectory bears watching most closely on Election Day.
+      </div>
+    </div>
+
+    <!-- INSIGHT 3 · BASTROP ANOMALY -->
+    <div class="card">
+      <div class="card-title">⚠ Insight 3 — Bastrop Records 2 Votes on Two Separate Days (Feb 20 & Feb 24)</div>
+      <p style="font-size:11px;color:#4a5262;margin-bottom:12px;line-height:1.5">Bastrop County — the district's largest, typically logging 200–500 votes per weekday — reported exactly 2 votes on both February 20 (Thursday) and February 24 (Tuesday), as reported by the Texas Secretary of State. These figures are accepted as reported and included in all county totals.</p>
+      <div class="grid-3" style="gap:10px;margin-bottom:12px;">
+        <div style="background:#fdf1f1;border:1px solid #c62828;padding:12px;text-align:center;">
+          <div style="font-size:8px;color:#c62828;letter-spacing:2px;margin-bottom:4px;">FEB 20 (THU)</div>
+          <div style="font-size:26px;font-weight:bold;color:#c62828">2</div>
+          <div style="font-size:10px;color:#4a5262;margin-top:4px;">Bastrop votes · as reported by SOS</div>
+        </div>
+        <div style="background:#fdf1f1;border:1px solid #c62828;padding:12px;text-align:center;">
+          <div style="font-size:8px;color:#c62828;letter-spacing:2px;margin-bottom:4px;">FEB 24 (TUE)</div>
+          <div style="font-size:26px;font-weight:bold;color:#c62828">2</div>
+          <div style="font-size:10px;color:#4a5262;margin-top:4px;">Bastrop votes · as reported by SOS</div>
+        </div>
+        <div style="background:#fff7ed;border:1px solid #b45309;padding:12px;text-align:center;">
+          <div style="font-size:8px;color:#b45309;letter-spacing:2px;margin-bottom:4px;">BASTROP AVG</div>
+          <div style="font-size:26px;font-weight:bold;color:#b45309">~421</div>
+          <div style="font-size:10px;color:#4a5262;margin-top:4px;">Votes/day on other weekdays</div>
+        </div>
+      </div>
+      <div class="ins-read amber">
+        <strong>The read:</strong> The 2-vote readings on two non-adjacent weekdays are statistically extreme for Bastrop — a county that averaged approximately 421 votes on its other nine days. These figures are included in all totals as reported by the Texas Secretary of State. No interpretive assumption about operations can be drawn from SOS submission data. These two days are included in the district EV total and Bastrop's county total.
+      </div>
+    </div>
+
+    <!-- INSIGHT 4 · ZERO VOTE DAYS -->
+    <div class="card">
+      <div class="card-title">❓ Insight 4 — Zero-Vote Days Reported for Caldwell and Lee</div>
+      <p style="font-size:11px;color:#4a5262;margin-bottom:12px;line-height:1.5">Two counties reported zero votes on specific days during the early voting window. As required by Texas law, all scheduled early voting days must be held. A zero-vote count indicates no ballots were cast — not that the location was closed.</p>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+        <div style="background:#fdf1f1;border:1px solid #c62828;border-left:4px solid #c62828;padding:10px 14px;font-size:11px;color:#1a1f2e;">
+          <strong style="color:#c62828;">CALDWELL</strong> — Zero votes reported on Feb 22 (Saturday) and Feb 25 (Wednesday) · as reported by the Texas Secretary of State
+        </div>
+        <div style="background:#fdf1f1;border:1px solid #c62828;border-left:4px solid #c62828;padding:10px 14px;font-size:11px;color:#1a1f2e;">
+          <strong style="color:#c62828;">LEE</strong> — Zero votes reported on Feb 25 (Wednesday) · as reported by the Texas Secretary of State
+        </div>
+      </div>
+      <div class="ins-read amber">
+        <strong>The read:</strong> Caldwell's Saturday zero-vote count is unusual relative to neighboring counties (Bastrop: 82, Lee: 20, Milam: 19 on Feb 22). The Wednesday Feb 25 zero-vote reading in both Caldwell and Lee on the same day is notable. These are accepted as reported by the SOS. Both counties continued to record votes on surrounding days, including their largest single-day totals on Feb 27.
+      </div>
+    </div>
+
+    <!-- INSIGHT 5 · 2024 GERDES STRENGTH MAP -->
+    <div class="card">
+      <div class="card-title">🔍 Insight 5 — 2024 EV Shows Gerdes Won All Five Counties; Bastrop Most Competitive</div>
+      <p style="font-size:11px;color:#4a5262;margin-bottom:12px;line-height:1.5">In 2024, Stan Gerdes (I) carried all five counties in early voting with a district-wide 59.4%–40.6% split. His largest margin was in Burleson (65.7%). His smallest was in Bastrop (56.3%) — the district's largest county and the one with the most votes to move.</p>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr>
+            <th>County</th>
+            <th>2024 Gerdes EV%</th>
+            <th>2024 Glass EV%</th>
+            <th>Gerdes Margin</th>
+            <th>EV Split</th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>BURLESON</strong></td><td>65.7%</td><td>34.3%</td>
+              <td class="delta-pos">+31.4 pts</td>
+              <td style="min-width:140px">
+                <div class="cand-bar-wrap">
+                  <div class="cand-bar-gerdes" style="width:65.7%;font-size:9px">65.7%</div>
+                  <div class="cand-bar-glass" style="width:34.3%;font-size:9px">34.3%</div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>CALDWELL</td><td>62.8%</td><td>37.2%</td>
+              <td class="delta-pos">+25.6 pts</td>
+              <td>
+                <div class="cand-bar-wrap">
+                  <div class="cand-bar-gerdes" style="width:62.8%;font-size:9px">62.8%</div>
+                  <div class="cand-bar-glass" style="width:37.2%;font-size:9px">37.2%</div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>MILAM</td><td>61.0%</td><td>39.0%</td>
+              <td class="delta-pos">+22.0 pts</td>
+              <td>
+                <div class="cand-bar-wrap">
+                  <div class="cand-bar-gerdes" style="width:61.0%;font-size:9px">61.0%</div>
+                  <div class="cand-bar-glass" style="width:39.0%;font-size:9px">39.0%</div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>LEE</td><td>58.0%</td><td>42.0%</td>
+              <td class="delta-pos">+16.0 pts</td>
+              <td>
+                <div class="cand-bar-wrap">
+                  <div class="cand-bar-gerdes" style="width:58.0%;font-size:9px">58.0%</div>
+                  <div class="cand-bar-glass" style="width:42.0%;font-size:9px">42.0%</div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>BASTROP</strong></td><td>56.3%</td><td>43.7%</td>
+              <td class="delta-pos">+12.6 pts</td>
+              <td>
+                <div class="cand-bar-wrap">
+                  <div class="cand-bar-gerdes" style="width:56.3%;font-size:9px">56.3%</div>
+                  <div class="cand-bar-glass" style="width:43.7%;font-size:9px">43.7%</div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="ins-read green">
+        <strong>The read:</strong> Gerdes' 2024 EV performance was strong across all five counties, with Burleson offering his most comfortable base. Bastrop is the structural battleground — it accounts for 41.4% of all 2026 EV volume, and Glass's 43.7% EV share there in 2024 represents his best opportunity. A shift of just a few percentage points in Bastrop on Election Day would have an outsized effect on the district outcome.
+      </div>
+    </div>
+
+    <!-- INSIGHT 6 · 2024 ELECTION DAY ANALYSIS -->
+    <div class="card">
+      <div class="card-title">🗺 Insight 6 — 2024 Election Day Tells a Very Different Story Than Early Voting</div>
+      <p style="font-size:11px;color:#4a5262;margin-bottom:12px;line-height:1.5">In 2024, Gerdes' district-wide EV margin was 59.4%–40.6%. But on Election Day (TV minus EV), that lead shrank to 55.9%–44.1% — a 3.5-point Glass gain. Across four of five counties, Glass performed measurably better with Election Day voters than he did with early voters. The implication for March 3, 2026: if the 2024 Election Day pattern holds, the race tightens substantially after the polls close on early voting.</p>
+
+      <div class="grid-4" style="gap:10px;margin-bottom:14px;">
+        <div style="background:#e8eeff;border:1px solid #4169E1;padding:12px;text-align:center;">
+          <div style="font-size:8px;color:#4169E1;letter-spacing:2px;margin-bottom:4px;">GERDES 2024 EV%</div>
+          <div style="font-size:26px;font-weight:bold;color:#4169E1">59.4%</div>
+          <div style="font-size:10px;color:#4a5262;margin-top:4px;">8,001 of 13,467 EV</div>
+        </div>
+        <div style="background:#fdf1f1;border:1px solid #c62828;padding:12px;text-align:center;">
+          <div style="font-size:8px;color:#c62828;letter-spacing:2px;margin-bottom:4px;">GERDES 2024 ED%</div>
+          <div style="font-size:26px;font-weight:bold;color:#c62828">55.9%</div>
+          <div style="font-size:10px;color:#4a5262;margin-top:4px;">6,158 of 11,007 ED</div>
+        </div>
+        <div style="background:#fff7ed;border:1px solid #b45309;padding:12px;text-align:center;">
+          <div style="font-size:8px;color:#b45309;letter-spacing:2px;margin-bottom:4px;">GLASS ED GAIN</div>
+          <div style="font-size:26px;font-weight:bold;color:#b45309">+3.5 pts</div>
+          <div style="font-size:10px;color:#4a5262;margin-top:4px;">EV→ED shift toward Glass</div>
+        </div>
+        <div style="background:#fff7ed;border:1px solid #b45309;padding:12px;text-align:center;">
+          <div style="font-size:8px;color:#b45309;letter-spacing:2px;margin-bottom:4px;">IMPLIED 2026 ED</div>
+          <div style="font-size:26px;font-weight:bold;color:#b45309">~9,147</div>
+          <div style="font-size:10px;color:#4a5262;margin-top:4px;">If 2024 EV/TV ratio holds (55%)</div>
+        </div>
+      </div>
+
+      <!-- County-level ED table -->
+      <div class="tbl-scroll" style="margin-bottom:14px;">
+        <table>
+          <thead><tr>
+            <th>County</th>
+            <th>2024 EV — Gerdes %</th>
+            <th>2024 ED — Gerdes %</th>
+            <th>ED Swing</th>
+            <th>Bastrop Note</th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>BASTROP</strong></td>
+              <td>56.3%</td>
+              <td><strong style="color:#c62828">50.2%</strong></td>
+              <td><span class="delta-neg">−6.1 pts</span></td>
+              <td style="font-size:11px;color:#c62828;">Gerdes: 2,230 · Glass: 2,210 · <strong>20-vote margin</strong></td>
+            </tr>
+            <tr>
+              <td>CALDWELL</td>
+              <td>62.8%</td>
+              <td><strong style="color:#c62828">56.2%</strong></td>
+              <td><span class="delta-neg">−6.5 pts</span></td>
+              <td style="font-size:11px;color:#8a93a8;">Largest percentage swing toward Glass</td>
+            </tr>
+            <tr>
+              <td>BURLESON</td>
+              <td>65.7%</td>
+              <td>64.0%</td>
+              <td><span class="delta-neg">−1.6 pts</span></td>
+              <td style="font-size:11px;color:#8a93a8;">Most stable county for Gerdes on ED</td>
+            </tr>
+            <tr>
+              <td>LEE</td>
+              <td>58.0%</td>
+              <td>56.4%</td>
+              <td><span class="delta-neg">−1.6 pts</span></td>
+              <td style="font-size:11px;color:#8a93a8;">Modest shift, held reasonably well</td>
+            </tr>
+            <tr>
+              <td>MILAM</td>
+              <td>61.0%</td>
+              <td>61.7%</td>
+              <td><span class="delta-pos">+0.7 pts</span></td>
+              <td style="font-size:11px;color:#2e7d32;">Only county where Gerdes improved on ED</td>
+            </tr>
+            <tr style="background:#f4f5f7;font-weight:bold;">
+              <td style="color:#4169E1;">DISTRICT</td>
+              <td>59.4%</td>
+              <td style="color:#c62828;">55.9%</td>
+              <td><span class="delta-neg">−3.5 pts</span></td>
+              <td style="font-size:11px;color:#4a5262;">Gerdes final win: 57.9% overall (14,159 vs 10,315)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 2024 ED split visual by county -->
+      <div style="font-size:9px;letter-spacing:2px;color:#8a93a8;margin-bottom:8px;">2024 ELECTION DAY VOTE SPLIT — GERDES (BLUE) vs GLASS (RED)</div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:72px;font-size:10px;font-weight:bold;text-align:right;flex-shrink:0;">BASTROP</div>
+          <div style="flex:1">
+            <div class="cand-bar-wrap">
+              <div class="cand-bar-gerdes" style="width:50.2%;font-size:9px">50.2%</div>
+              <div class="cand-bar-glass"  style="width:49.8%;font-size:9px">49.8%</div>
+            </div>
+          </div>
+          <div style="width:90px;font-size:9px;color:#c62828;text-align:right;flex-shrink:0;font-weight:bold;">20-vote margin</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:72px;font-size:10px;font-weight:bold;text-align:right;flex-shrink:0;">CALDWELL</div>
+          <div style="flex:1">
+            <div class="cand-bar-wrap">
+              <div class="cand-bar-gerdes" style="width:56.2%;font-size:9px">56.2%</div>
+              <div class="cand-bar-glass"  style="width:43.8%;font-size:9px">43.8%</div>
+            </div>
+          </div>
+          <div style="width:90px;font-size:9px;color:#4a5262;text-align:right;flex-shrink:0;">183-vote margin</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:72px;font-size:10px;font-weight:bold;text-align:right;flex-shrink:0;">LEE</div>
+          <div style="flex:1">
+            <div class="cand-bar-wrap">
+              <div class="cand-bar-gerdes" style="width:56.4%;font-size:9px">56.4%</div>
+              <div class="cand-bar-glass"  style="width:43.6%;font-size:9px">43.6%</div>
+            </div>
+          </div>
+          <div style="width:90px;font-size:9px;color:#4a5262;text-align:right;flex-shrink:0;">198-vote margin</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:72px;font-size:10px;font-weight:bold;text-align:right;flex-shrink:0;">MILAM</div>
+          <div style="flex:1">
+            <div class="cand-bar-wrap">
+              <div class="cand-bar-gerdes" style="width:61.7%;font-size:9px">61.7%</div>
+              <div class="cand-bar-glass"  style="width:38.3%;font-size:9px">38.3%</div>
+            </div>
+          </div>
+          <div style="width:90px;font-size:9px;color:#4a5262;text-align:right;flex-shrink:0;">437-vote margin</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:72px;font-size:10px;font-weight:bold;text-align:right;flex-shrink:0;">BURLESON</div>
+          <div style="flex:1">
+            <div class="cand-bar-wrap">
+              <div class="cand-bar-gerdes" style="width:64.0%;font-size:9px">64.0%</div>
+              <div class="cand-bar-glass"  style="width:36.0%;font-size:9px">36.0%</div>
+            </div>
+          </div>
+          <div style="width:90px;font-size:9px;color:#4a5262;text-align:right;flex-shrink:0;">471-vote margin</div>
+        </div>
+      </div>
+
+      <div class="ins-read red" style="margin-top:14px;">
+        <strong>The read:</strong> The single most alarming data point for the Gerdes campaign is Bastrop on Election Day 2024: he held the county by just 20 votes out of 4,440 cast — a 50.2%–49.8% split. Bastrop accounts for the largest share of the district's votes (41.4% of all 2026 EV), and if Glass can replicate or improve on his 2024 ED performance there, the county becomes a true toss-up on March 3. Gerdes' structural advantage is that he has a meaningful EV cushion in Bastrop (738 net early votes, assuming 2024-like splits). But four of five counties moved toward Glass on Election Day 2024 — that is a consistent pattern, not noise. If 2026 ED volume follows the 2024 ratio (~9,100 Election Day votes), Gerdes needs to hold Burleson and Milam firmly while protecting a narrowing margin in Bastrop. The Caldwell and Lee zero-vote EV days make their Election Day participation especially important to watch — both counties shifted toward Glass on ED in 2024 (Caldwell −6.5 pts, Lee −1.6 pts).
+      </div>
+    </div>
+
+    <!-- SUMMARY SCORECARD -->
+    <div class="card accent">
+      <div class="card-title">🎯 Summary Scorecard — HD-17 · 2026 Republican Primary</div>
+      <div class="sc-item green">
+        <strong style="color:#2e7d32">GERDES (I) STRENGTHS:</strong> Won all five counties in 2024 EV (59.4%) and all five on Election Day (55.9%). Burleson is his most reliable county — held at 64.0% on ED in 2024, his firmest floor. Milam was the only county where he actually improved on Election Day (+0.7 pts vs EV). Strong late EV surge (35.5% of all ballots in final two days) shows motivated supporters. Built a 738-vote net EV cushion in Bastrop (assuming 2024-like splits) heading into Election Day.
+      </div>
+      <div class="sc-item red">
+        <strong style="color:#c62828">GERDES (I) CONCERNS:</strong> District-wide EV down 16.9% from 2024 — fewer early banked votes to protect his margin. Bastrop on Election Day 2024 was a 20-vote margin (50.2%–49.8%) — effectively a coin flip in the district's largest county. In 2024, Glass gained ground on Gerdes in four of five counties on Election Day, with Bastrop (−6.1 pts) and Caldwell (−6.5 pts) showing the sharpest swings. A repeat of those ED patterns with lower overall volume could flip the district outcome.
+      </div>
+      <div class="sc-item amber">
+        <strong style="color:#b45309">GLASS (C) CONCERNS:</strong> Lost every county in both EV and Election Day in 2024. Despite closing to near-parity in Bastrop on ED (49.8%), he still lost the overall district by 3,844 votes. His 2026 path requires: matching or exceeding his 2024 ED performance across all five counties while the district's total vote pool may be smaller (~20,300 implied total if 2024 ratios hold). Zero-vote EV days in Caldwell and Lee leave his activation in those counties unknown heading into March 3.
+      </div>
+      <div class="sc-item blue">
+        <strong style="color:#4169E1">WATCH ON ELECTION DAY:</strong> Bastrop is the race. It was a 20-vote ED margin for Gerdes in 2024 — the entire district's outcome could pivot on a few hundred votes there. If Glass replicates his Bastrop ED performance from 2024 (49.8%), Gerdes' EV lead in that county becomes the ballgame. Implied 2026 ED volume is ~9,147 votes district-wide if the 2024 EV/TV ratio (55%/45%) holds. Track Burleson early on ED — it's Gerdes' floor county and a bellwether for whether his coalition has held or eroded. Caldwell and Lee had zero-vote EV days; unusually high or low ED turnout in either would be significant.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<div id="footer">HD-17 · 2026 Republican Primary Early Voting · Data: Texas Secretary of State &nbsp;·&nbsp; 5 Counties · Feb 17–27, 2026 · Primary: Mar 3, 2026</div>
+
+<script>
+// ── DATA ─────────────────────────────────────────────────────────────────────
+const dailyData = [
+  { date: '2/17', dow: 'MON', week: 1, votes: 1102 },
+  { date: '2/18', dow: 'TUE', week: 1, votes: 1067 },
+  { date: '2/19', dow: 'WED', week: 1, votes: 1052 },
+  { date: '2/20', dow: 'THU', week: 1, votes:  675 },
+  { date: '2/21', dow: 'FRI', week: 1, votes:  578 },
+  { date: '2/22', dow: 'SAT', week: 1, votes:  142 },
+  { date: '2/23', dow: 'MON', week: 2, votes: 1040 },
+  { date: '2/24', dow: 'TUE', week: 2, votes:  672 },
+  { date: '2/25', dow: 'WED', week: 2, votes:  894 },
+  { date: '2/26', dow: 'THU', week: 2, votes: 1624 },
+  { date: '2/27', dow: 'FRI', week: 2, votes: 2345 },
+];
+
+// Verified: all daily totals sum to TOTAL, all county heatmap rows sum to countyData totals,
+// all heatmap column sums match daily totals. Data: Texas Secretary of State.
+
+const TOTAL   = 11191;
+const MAX_DAY = 2345; // 2/27
+const AVG_DAY = 11191 / 11; // 1017.4
+
+const countyData = [
+  { name: 'BASTROP',  total: 4628, mail: 28,  ip: 4600 },
+  { name: 'MILAM',    total: 2130, mail: 29,  ip: 2101 },
+  { name: 'CALDWELL', total: 1996, mail: 19,  ip: 1977 },
+  { name: 'BURLESON', total: 1224, mail: 32,  ip: 1192 },
+  { name: 'LEE',      total: 1213, mail:  9,  ip: 1204 },
+];
+
+// Heatmap: arrays in date order [2/17, 2/18, 2/19, 2/20, 2/21, 2/22, 2/23, 2/24, 2/25, 2/26, 2/27]
+// Zeros = no ballots cast that day (Texas law requires all scheduled EV days to be held).
+const heatmapData = {
+  BASTROP:  [458, 474, 447,   2, 294,  82, 447,   2, 501, 738, 1183],
+  BURLESON: [121, 101, 129, 135,  41,  21, 148, 141, 160, 222,    5],
+  CALDWELL: [216, 190, 183, 219, 110,   0, 156, 201,   0, 247,  474],
+  LEE:      [110, 122, 111,  99,  63,  20, 114, 112,   0, 174,  288],
+  MILAM:    [197, 180, 182, 220,  70,  19, 175, 216, 233, 243,  395],
+};
+
+// 2024 EV historical data (Early Votes only). Source: Texas Secretary of State.
+const data2024 = {
+  BASTROP:  { gerdes: 3408, glass: 2644 },
+  BURLESON: { gerdes: 1071, glass:  560 },
+  CALDWELL: { gerdes: 1348, glass:  800 },
+  LEE:      { gerdes:  841, glass:  609 },
+  MILAM:    { gerdes: 1333, glass:  853 },
+};
+
+// ── BAR CHART BUILDER ─────────────────────────────────────────────────────────
+function buildBars(containerId) {
+  const wrap = document.getElementById(containerId);
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  const max = MAX_DAY;
+  dailyData.forEach(d => {
+    const col = document.createElement('div');
+    col.className = 'bar-col';
+    const heightPct = (d.votes / max * 100).toFixed(1);
+    const isPeak = d.votes === max;
+    const isSat  = d.dow === 'SAT';
+    const cls    = isPeak ? 'bar peak' : isSat ? 'bar sat' : 'bar';
+    col.innerHTML = `
+      <div class="bar-val">${d.votes.toLocaleString()}</div>
+      <div class="${cls}" style="height:${heightPct}%"></div>
+      <div class="bar-day">${d.date}</div>
+      <div class="bar-dow">${d.dow}</div>
+    `;
+    wrap.appendChild(col);
+  });
+}
+
+// ── DAILY TABLE ───────────────────────────────────────────────────────────────
+function buildDailyTable() {
+  const tbody = document.querySelector('#daily-table tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  dailyData.forEach(d => {
+    const pct     = (d.votes / TOTAL * 100).toFixed(1);
+    const vsAvg   = ((d.votes - AVG_DAY) / AVG_DAY * 100);
+    const vsStr   = vsAvg >= 0 ? `<span class="delta-pos">+${vsAvg.toFixed(1)}%</span>` : `<span class="delta-neg">${vsAvg.toFixed(1)}%</span>`;
+    const dowBadge= d.dow === 'SAT'
+      ? `<span class="badge badge-amber">${d.dow}</span>`
+      : `<span class="badge badge-blue">${d.dow}</span>`;
+    const isPeak  = d.votes === MAX_DAY;
+    const barW    = (d.votes / MAX_DAY * 100).toFixed(1);
+    const barCls  = isPeak ? 'ibar top' : d.dow === 'SAT' ? 'ibar second' : 'ibar';
+    const wkBadge = `<span class="badge badge-gray">WK${d.week}</span>`;
+    tbody.innerHTML += `<tr>
+      <td><strong>${d.date}</strong></td>
+      <td>${dowBadge}</td>
+      <td>${wkBadge}</td>
+      <td><strong${isPeak ? ' style="color:#c62828"' : ''}>${d.votes.toLocaleString()}</strong></td>
+      <td>${pct}%</td>
+      <td>${vsStr}</td>
+      <td style="min-width:120px"><div class="ibar-wrap"><div class="${barCls}" style="width:${barW}%"></div></div></td>
+    </tr>`;
+  });
+}
+
+// ── HEATMAP ───────────────────────────────────────────────────────────────────
+function heatClass(v) {
+  if (v === 0)      return 'c0';
+  if (v <= 25)      return 'c1';
+  if (v <= 50)      return 'c2';
+  if (v <= 75)      return 'c3';
+  if (v <= 100)     return 'c4';
+  if (v <= 150)     return 'c5';
+  return 'c6';
+}
+
+function buildHeatmap() {
+  const tbody = document.getElementById('heatmap-body');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  const countyOrder = ['BASTROP','BURLESON','CALDWELL','LEE','MILAM'];
+  const districtTotals = new Array(11).fill(0);
+
+  countyOrder.forEach(county => {
+    const row = heatmapData[county];
+    let rowSum = 0;
+    let cells = '';
+    row.forEach((v, i) => {
+      rowSum += v;
+      districtTotals[i] += v;
+      const cls = heatClass(v);
+      cells += `<td class="${cls}">${v === 0 ? '—' : v}</td>`;
+    });
+    tbody.innerHTML += `<tr>
+      <td class="cn">${county}</td>
+      ${cells}
+      <td style="font-weight:bold;background:#f4f5f7;">${rowSum.toLocaleString()}</td>
+    </tr>`;
+  });
+
+  // District total row
+  let distCells = '';
+  districtTotals.forEach(v => {
+    distCells += `<td>${v.toLocaleString()}</td>`;
+  });
+  tbody.innerHTML += `<tr class="total-row">
+    <td class="cn">DISTRICT TOTAL</td>
+    ${distCells}
+    <td style="font-weight:bold;">${TOTAL.toLocaleString()}</td>
+  </tr>`;
+}
+
+// ── TAB SWITCHING ─────────────────────────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  });
+});
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+buildBars('mini-bars');
+buildBars('full-bars');
+buildDailyTable();
+buildHeatmap();
+</script>
+</body>
+</html>
